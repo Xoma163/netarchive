@@ -124,5 +124,5 @@ backups/
 
 - `crawl_site` в текущем MVP использует внешний `wget.exe` как backend, а не собственный crawler.
 - `settings.concurrency.jobs` ограничивает число одновременно выполняемых target-ов, а не количество внутренних соединений внутри одного `wget`-процесса.
-- `settings.network.timeout_seconds` сейчас используется как общий timeout для сетевых операций и внешних команд.
+- `settings.network.timeout_seconds` сейчас используется как сетевой timeout для `wget` и GitHub HTTP-запросов.
 - Latest release скачивается через GitHub API без авторизации, поэтому возможны rate limits при очень частом запуске.

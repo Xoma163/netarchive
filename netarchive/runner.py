@@ -55,7 +55,10 @@ async def run_target_with_semaphore(
         print(f"\n=== {target.name} ({target.type}) ===")
         try:
             await run_target(
-                target, settings=settings, root_dir=root_dir, dry_run=dry_run
+                target=target,
+                settings=settings,
+                root_dir=root_dir,
+                dry_run=dry_run,
             )
             return True
         except Exception as exc:  # noqa: BLE001
@@ -82,7 +85,9 @@ async def run_target(
             print(
                 " ".join(
                     build_wget_command(
-                        target, tmp_dir, settings.network.timeout_seconds
+                        target=target,
+                        tmp_dir=tmp_dir,
+                        timeout_seconds=settings.network.timeout_seconds,
                     )
                 )
             )
@@ -112,16 +117,20 @@ async def run_target(
 
 
 async def run_crawl_site(
-    target: CrawlSiteTarget, tmp_dir: Path, timeout_seconds: int
+    target: CrawlSiteTarget,
+    tmp_dir: Path,
+    timeout_seconds: int,
 ) -> None:
     command = build_wget_command(target, tmp_dir, timeout_seconds)
     print(f"[{target.name}] Running:")
     print(" ".join(command))
-    await run_command(command, timeout_seconds)
+    await run_command(command)
 
 
 def build_wget_command(
-    target: CrawlSiteTarget, tmp_dir: Path, timeout_seconds: int
+    target: CrawlSiteTarget,
+    tmp_dir: Path,
+    timeout_seconds: int,
 ) -> list[str]:
     command = [
         "wget.exe",
@@ -146,7 +155,9 @@ def build_wget_command(
 
 
 async def run_github_repo(
-    target: GithubRepoTarget, tmp_dir: Path, timeout_seconds: int
+    target: GithubRepoTarget,
+    tmp_dir: Path,
+    timeout_seconds: int,
 ) -> None:
     repo_dir = tmp_dir / "repo"
     release_dir = tmp_dir / "release"
@@ -160,7 +171,7 @@ async def run_github_repo(
     ]
     print(f"[{target.name}] Running:")
     print(" ".join(clone_command))
-    await run_command(clone_command, timeout_seconds)
+    await run_command(clone_command)
 
     if target.release.download_latest:
         await asyncio.to_thread(release_dir.mkdir, parents=True, exist_ok=True)
@@ -225,17 +236,9 @@ def download_latest_release(
                 archive.extractall(extract_dir)
 
 
-async def run_command(command: list[str], timeout_seconds: int) -> None:
+async def run_command(command: list[str]) -> None:
     process = await asyncio.create_subprocess_exec(*command)
-    try:
-        return_code = await asyncio.wait_for(process.wait(), timeout=timeout_seconds)
-    except asyncio.TimeoutError as exc:
-        process.kill()
-        await process.wait()
-        raise RuntimeError(
-            f"command timed out after {timeout_seconds}s: {command[0]}"
-        ) from exc
-
+    return_code = await process.wait()
     if return_code != 0:
         raise RuntimeError(f"command failed with exit code {return_code}: {command[0]}")
 

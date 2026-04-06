@@ -35,9 +35,9 @@
 ## Структура проекта
 
 - `main.py` — entrypoint
-- `backuper/cli.py` — CLI
-- `backuper/config.py` — парсинг и валидация конфига
-- `backuper/runner.py` — выполнение backup-задач
+- `netarchive/cli.py` — CLI
+- `netarchive/config.py` — парсинг и валидация конфига
+- `netarchive/runner.py` — выполнение backup-задач
 - `config.example.json` — пример конфига
 - `README.md` — краткая документация
 
@@ -47,7 +47,7 @@
 - не коммитить `config.json`
 - не коммитить содержимое `backups/`
 - при изменении схемы конфига обновлять:
-  - `backuper/config.py`
+  - `netarchive/config.py`
   - `config.example.json`
   - `README.md`
 
