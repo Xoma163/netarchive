@@ -2,7 +2,7 @@
 
 ## Для разработчиков
 
-Этот файл описывает договорённости по разработке проекта `backuper`.
+Этот файл описывает договорённости по разработке проекта `netarchive`.
 
 ## Цели MVP
 
@@ -19,12 +19,14 @@
 - строится команда для `wget.exe`
 - используется зеркалирование сайта с локально пригодными ссылками
 - директория назначения берётся из `relative_path`
+- timeout берётся из `settings.network.timeout_seconds`
 
 ### `github_repo`
 
 - выполняется `git clone --depth=<n>`
 - при включённой опции скачивается `latest release`
 - если релиза нет, это не должно ломать весь target
+- HTTP-запросы к GitHub должны учитывать `settings.network.timeout_seconds`
 
 ## Конвенции по коду
 
@@ -33,6 +35,7 @@
 - валидацию конфига держать централизованно в `backuper/config.py`
 - код исполнения держать в `backuper/runner.py`
 - новые типы target добавлять так, чтобы не ломать текущую схему
+- если меняется поведение CLI или конфигурации, синхронно обновлять README и служебные `.md`
 
 ## Конвенции по конфигу
 
@@ -41,6 +44,8 @@
 - `settings.storage.root_dir`
 - `settings.network.timeout_seconds`
 - `settings.concurrency.jobs`
+
+`settings.concurrency.jobs` — это лимит одновременно выполняемых target-ов.
 
 У каждого target должны быть:
 
@@ -62,6 +67,6 @@
 ## Перед коммитом желательно проверить
 
 ```powershell
-python main.py validate config.example.json
-python main.py run config.example.json --dry-run
+uv run python main.py validate config.example.json
+uv run python main.py run config.example.json --dry-run
 ```

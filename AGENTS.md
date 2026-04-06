@@ -2,7 +2,7 @@
 
 ## Назначение проекта
 
-`backuper` — локальный CLI-инструмент для резервного копирования:
+`netarchive` — локальный CLI-инструмент для резервного копирования:
 
 - сайтов через `wget.exe`
 - публичных GitHub-репозиториев через `git clone` и скачивание `latest release`
@@ -29,6 +29,8 @@
 - Сначала данные скачиваются во временную директорию
 - Старый `latest` заменяется только после успешного завершения
 - Для сайтов в PowerShell нужно использовать именно `wget.exe`, а не `wget`
+- Для `crawl_site` в MVP используется внешний `wget.exe`, а не собственный crawler
+- Target-ы могут выполняться параллельно, лимит задаётся через `settings.concurrency.jobs`
 
 ## Структура проекта
 
@@ -54,12 +56,12 @@
 Минимум:
 
 ```powershell
-python main.py validate config.example.json
-python main.py run config.example.json --dry-run
+uv run python main.py validate config.example.json
+uv run python main.py run config.example.json --dry-run
 ```
 
 При наличии рабочего локального конфига дополнительно:
 
 ```powershell
-python main.py validate config.json
+uv run python main.py validate config.json
 ```
