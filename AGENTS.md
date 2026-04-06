@@ -1,0 +1,65 @@
+# AGENTS.md
+
+## Назначение проекта
+
+`backuper` — локальный CLI-инструмент для резервного копирования:
+
+- сайтов через `wget.exe`
+- публичных GitHub-репозиториев через `git clone` и скачивание `latest release`
+
+## Текущее состояние MVP
+
+Поддерживаются два типа целей:
+
+1. `crawl_site`
+2. `github_repo`
+
+Конфигурация хранится в JSON.
+Рабочий конфиг (`config.json`) не должен коммититься в репозиторий.
+
+Глобальные настройки лежат в секции `settings`:
+
+- `settings.storage.root_dir`
+- `settings.network.timeout_seconds`
+- `settings.concurrency.jobs`
+
+## Важные принципы
+
+- Бэкапы пишутся в путь: `settings.storage.root_dir / relative_path / latest`
+- Сначала данные скачиваются во временную директорию
+- Старый `latest` заменяется только после успешного завершения
+- Для сайтов в PowerShell нужно использовать именно `wget.exe`, а не `wget`
+
+## Структура проекта
+
+- `main.py` — entrypoint
+- `backuper/cli.py` — CLI
+- `backuper/config.py` — парсинг и валидация конфига
+- `backuper/runner.py` — выполнение backup-задач
+- `config.example.json` — пример конфига
+- `README.md` — краткая документация
+
+## Практические правила для изменений
+
+- не хранить реальные сайты и приватные данные в `config.example.json`
+- не коммитить `config.json`
+- не коммитить содержимое `backups/`
+- при изменении схемы конфига обновлять:
+  - `backuper/config.py`
+  - `config.example.json`
+  - `README.md`
+
+## Как проверять изменения
+
+Минимум:
+
+```powershell
+python main.py validate config.example.json
+python main.py run config.example.json --dry-run
+```
+
+При наличии рабочего локального конфига дополнительно:
+
+```powershell
+python main.py validate config.json
+```

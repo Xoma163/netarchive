@@ -1,0 +1,12 @@
+.idea/
+.venv/
+.ruff_cache/
+.python-version
+__pycache__/
+*.pyc
+uv.lock
+
+config.json
+
+backups/*
+!backups/.gitkeep
