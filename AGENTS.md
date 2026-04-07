@@ -14,8 +14,9 @@
 1. `crawl_site`
 2. `github_repo`
 
-Конфигурация хранится в JSON.
-Рабочий конфиг (`config.json`) не должен коммититься в репозиторий.
+Конфигурация хранится в JSON/JSONC.
+Поддерживаются оба имени рабочего конфига: `config.json` и `config.jsonc`.
+Рабочий конфиг (`config.json` или `config.jsonc`) не должен коммититься в репозиторий.
 
 Глобальные настройки лежат в секции `settings`:
 
@@ -38,17 +39,17 @@
 - `netarchive/cli.py` — CLI
 - `netarchive/config.py` — парсинг и валидация конфига
 - `netarchive/runner.py` — выполнение backup-задач
-- `config.example.json` — пример конфига
+- `config.example.jsonc` — пример конфига
 - `README.md` — краткая документация
 
 ## Практические правила для изменений
 
-- не хранить реальные сайты и приватные данные в `config.example.json`
-- не коммитить `config.json`
+- не хранить реальные сайты и приватные данные в `config.example.jsonc`
+- не коммитить `config.json` и `config.jsonc`
 - не коммитить содержимое `backups/`
 - при изменении схемы конфига обновлять:
   - `netarchive/config.py`
-  - `config.example.json`
+  - `config.example.jsonc`
   - `README.md`
 
 ## Как проверять изменения
@@ -56,12 +57,13 @@
 Минимум:
 
 ```powershell
-uv run python main.py validate config.example.json
-uv run python main.py run config.example.json --dry-run
+uv run python main.py validate config.example.jsonc
+uv run python main.py run config.example.jsonc --dry-run
 ```
 
 При наличии рабочего локального конфига дополнительно:
 
 ```powershell
 uv run python main.py validate config.json
+uv run python main.py validate config.jsonc
 ```

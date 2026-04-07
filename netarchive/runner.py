@@ -124,7 +124,9 @@ async def run_crawl_site(
     command = build_wget_command(target, tmp_dir, timeout_seconds)
     print(f"[{target.name}] Running:")
     print(" ".join(command))
-    await run_command(command)
+    # wget exit code 8 means server-side HTTP errors happened for some URLs,
+    # but the mirror may still be mostly downloaded and usable.
+    await run_command(command, allowed_exit_codes={0, 8})
 
 
 def build_wget_command(
@@ -139,6 +141,8 @@ def build_wget_command(
         "--page-requisites",
         "--adjust-extension",
         "--no-parent",
+        "--local-encoding=UTF-8",
+        "--remote-encoding=UTF-8",
         f"--directory-prefix={tmp_dir}",
         f"--wait={target.wget.wait_seconds}",
         f"--timeout={timeout_seconds}",
@@ -165,7 +169,7 @@ async def run_github_repo(
     clone_command = [
         "git",
         "clone",
-        f"--depth={target.git.clone_depth}",
+        "--depth=1",
         clone_url,
         str(repo_dir),
     ]
@@ -236,10 +240,14 @@ def download_latest_release(
                 archive.extractall(extract_dir)
 
 
-async def run_command(command: list[str]) -> None:
+async def run_command(
+    command: list[str], allowed_exit_codes: set[int] | None = None
+) -> None:
+    if allowed_exit_codes is None:
+        allowed_exit_codes = {0}
     process = await asyncio.create_subprocess_exec(*command)
     return_code = await process.wait()
-    if return_code != 0:
+    if return_code not in allowed_exit_codes:
         raise RuntimeError(f"command failed with exit code {return_code}: {command[0]}")
 
 

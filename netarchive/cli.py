@@ -14,7 +14,7 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     run_parser = subparsers.add_parser("run", help="Run all configured backups")
-    run_parser.add_argument("config", help="Path to JSON config")
+    run_parser.add_argument("config", help="Path to JSON/JSONC config")
     run_parser.add_argument(
         "--dry-run", action="store_true", help="Print planned actions only"
     )
@@ -26,7 +26,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     validate_parser = subparsers.add_parser("validate", help="Validate config")
-    validate_parser.add_argument("config", help="Path to JSON config")
+    validate_parser.add_argument("config", help="Path to JSON/JSONC config")
 
     return parser
 

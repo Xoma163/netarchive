@@ -1,41 +1,69 @@
 {
+  // required
   "version": 1,
+
+  // required
   "settings": {
+    // required
     "storage": {
+      // required
       "root_dir": "backups"
     },
+
+    // optional
     "network": {
+      // optional, default: 3
       "timeout_seconds": 3
     },
+
+    // optional
     "concurrency": {
+      // optional, default: 4
       "jobs": 4
     }
   },
+
+  // required
   "targets": [
     {
+      // required
       "type": "crawl_site",
+      // required
       "name": "docs-site",
+      // required
       "relative_path": "sites/docs-site",
+      // required
       "url": "https://example.org/docs/",
+      // required
       "domains": ["example.org"],
+
+      // optional
       "wget": {
-        "wait_seconds": 2,
+        // optional, default: 1
+        "wait_seconds": 1,
+        // optional, default: true
         "random_wait": true,
+        // optional, default: true
         "robots_off": true,
-        "restrict_file_names": "windows",
-        "extra_args": ["--no-verbose"]
+        // optional, default: windows
+        "restrict_file_names": "windows"
       }
     },
     {
+      // required
       "type": "github_repo",
+      // required
       "name": "tool-repo",
+      // required
       "relative_path": "repos/tool-repo",
+      // required
       "repo": "owner/repo",
-      "git": {
-        "clone_depth": 1
-      },
+
+      // optional
       "release": {
+        // optional, default: true
         "download_latest": true,
+        // optional, default: false
         "extract": false
       }
     }

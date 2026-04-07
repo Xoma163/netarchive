@@ -18,12 +18,12 @@ class StorageConfig:
 
 @dataclass
 class NetworkConfig:
-    timeout_seconds: int = 30
+    timeout_seconds: int = 3
 
 
 @dataclass
 class ConcurrencyConfig:
-    jobs: int = 3
+    jobs: int = 4
 
 
 @dataclass
@@ -39,7 +39,7 @@ class WgetConfig:
     random_wait: bool = True
     robots_off: bool = True
     restrict_file_names: str = "windows"
-    extra_args: list[str] = field(default_factory=list)
+    extra_args: list[str] = field(default_factory=lambda: ["--no-verbose"])
 
 
 @dataclass
@@ -50,11 +50,6 @@ class CrawlSiteTarget:
     url: str
     domains: list[str]
     wget: WgetConfig = field(default_factory=WgetConfig)
-
-
-@dataclass
-class GitConfig:
-    clone_depth: int = 1
 
 
 @dataclass
@@ -69,7 +64,6 @@ class GithubRepoTarget:
     name: str
     relative_path: str
     repo: str
-    git: GitConfig = field(default_factory=GitConfig)
     release: ReleaseConfig = field(default_factory=ReleaseConfig)
 
 
@@ -87,8 +81,98 @@ class AppConfig:
 
 
 def load_config(path: Path) -> AppConfig:
-    raw = json.loads(path.read_text(encoding="utf-8"))
+    raw = parse_jsonc(path.read_text(encoding="utf-8"))
     return parse_config(raw)
+
+
+def parse_jsonc(text: str) -> dict[str, Any]:
+    return json.loads(strip_trailing_commas(strip_json_comments(text)))
+
+
+def strip_json_comments(text: str) -> str:
+    result: list[str] = []
+    in_string = False
+    escaped = False
+    i = 0
+
+    while i < len(text):
+        char = text[i]
+        next_char = text[i + 1] if i + 1 < len(text) else ""
+
+        if in_string:
+            result.append(char)
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+            i += 1
+            continue
+
+        if char == '"':
+            in_string = True
+            result.append(char)
+            i += 1
+            continue
+
+        if char == "/" and next_char == "/":
+            i += 2
+            while i < len(text) and text[i] not in "\r\n":
+                i += 1
+            continue
+
+        if char == "/" and next_char == "*":
+            i += 2
+            while i + 1 < len(text) and not (text[i] == "*" and text[i + 1] == "/"):
+                i += 1
+            i += 2
+            continue
+
+        result.append(char)
+        i += 1
+
+    return "".join(result)
+
+
+def strip_trailing_commas(text: str) -> str:
+    result: list[str] = []
+    in_string = False
+    escaped = False
+    i = 0
+
+    while i < len(text):
+        char = text[i]
+
+        if in_string:
+            result.append(char)
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+            i += 1
+            continue
+
+        if char == '"':
+            in_string = True
+            result.append(char)
+            i += 1
+            continue
+
+        if char == ",":
+            j = i + 1
+            while j < len(text) and text[j] in " \t\r\n":
+                j += 1
+            if j < len(text) and text[j] in "]}":
+                i += 1
+                continue
+
+        result.append(char)
+        i += 1
+
+    return "".join(result)
 
 
 def parse_config(raw: dict[str, Any]) -> AppConfig:
@@ -110,14 +194,14 @@ def parse_config(raw: dict[str, Any]) -> AppConfig:
     network_raw = settings_raw.get("network", {})
     if not isinstance(network_raw, dict):
         raise ConfigError("settings.network must be an object")
-    timeout_seconds = int(network_raw.get("timeout_seconds", 30))
+    timeout_seconds = int(network_raw.get("timeout_seconds", 3))
     if timeout_seconds < 1:
         raise ConfigError("settings.network.timeout_seconds must be >= 1")
 
     concurrency_raw = settings_raw.get("concurrency", {})
     if not isinstance(concurrency_raw, dict):
         raise ConfigError("settings.concurrency must be an object")
-    jobs = int(concurrency_raw.get("jobs", 3))
+    jobs = int(concurrency_raw.get("jobs", 4))
     if jobs < 1:
         raise ConfigError("settings.concurrency.jobs must be >= 1")
 
@@ -181,7 +265,7 @@ def parse_crawl_site_target(raw: dict[str, Any]) -> CrawlSiteTarget:
             f"crawl_site '{name}': wget.restrict_file_names must be windows/unix/nocontrol"
         )
 
-    extra_args = wget_raw.get("extra_args", [])
+    extra_args = wget_raw.get("extra_args", ["--no-verbose"])
     if not isinstance(extra_args, list) or not all(
         isinstance(v, str) for v in extra_args
     ):
@@ -210,23 +294,15 @@ def parse_github_repo_target(raw: dict[str, Any]) -> GithubRepoTarget:
     relative_path = require_relative_path(raw, "relative_path")
     repo = normalize_repo_ref(require_non_empty_string(raw, "repo"))
 
-    git_raw = raw.get("git", {})
     release_raw = raw.get("release", {})
-    if not isinstance(git_raw, dict):
-        raise ConfigError(f"github_repo '{name}': git must be an object")
     if not isinstance(release_raw, dict):
         raise ConfigError(f"github_repo '{name}': release must be an object")
-
-    clone_depth = int(git_raw.get("clone_depth", 1))
-    if clone_depth < 1:
-        raise ConfigError(f"github_repo '{name}': git.clone_depth must be >= 1")
 
     return GithubRepoTarget(
         type="github_repo",
         name=name,
         relative_path=relative_path,
         repo=repo,
-        git=GitConfig(clone_depth=clone_depth),
         release=ReleaseConfig(
             download_latest=bool(release_raw.get("download_latest", True)),
             extract=bool(release_raw.get("extract", False)),

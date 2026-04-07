@@ -8,7 +8,7 @@
 
 - простой локальный CLI
 - ручной запуск
-- JSON-конфиг
+- JSON/JSONC-конфиг
 - атомарное обновление каталога `latest`
 - поддержка `crawl_site` и `github_repo`
 
@@ -23,7 +23,7 @@
 
 ### `github_repo`
 
-- выполняется `git clone --depth=<n>`
+- выполняется `git clone --depth=1`
 - при включённой опции скачивается `latest release`
 - если релиза нет, это не должно ломать весь target
 - HTTP-запросы к GitHub должны учитывать `settings.network.timeout_seconds`
@@ -38,6 +38,13 @@
 - если меняется поведение CLI или конфигурации, синхронно обновлять README и служебные `.md`
 
 ## Конвенции по конфигу
+
+Поддерживаются оба имени рабочего конфига:
+
+- `config.json`
+- `config.jsonc`
+
+Оба файла могут содержать обычный JSON или JSONC с комментариями.
 
 Глобальные параметры находятся в `settings`:
 
@@ -67,6 +74,6 @@
 ## Перед коммитом желательно проверить
 
 ```powershell
-uv run python main.py validate config.example.json
-uv run python main.py run config.example.json --dry-run
+uv run python main.py validate config.example.jsonc
+uv run python main.py run config.example.jsonc --dry-run
 ```

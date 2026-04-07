@@ -15,23 +15,23 @@
 ## Что умеет MVP
 
 - `crawl_site` — рекурсивный бэкап сайта через `wget.exe`
-- `github_repo` — `git clone --depth=1` + скачивание latest release assets
+- `github_repo` — shallow `git clone --depth=1` + скачивание latest release assets
 - атомарное обновление папки `latest`
 - глобальные `settings` для хранилища, таймаутов и параллелизма
-- конфиг в JSON
+- конфиг в JSON/JSONC
 
 ## Запуск
 
 ```powershell
-uv run python main.py validate config.example.json
-uv run python main.py run config.example.json
-uv run python main.py run config.example.json --dry-run
+uv run python main.py validate config.example.jsonc
+uv run python main.py run config.example.jsonc
+uv run python main.py run config.example.jsonc --dry-run
 uv run python main.py run config.json --jobs 4
 ```
 
 По умолчанию target-ы запускаются параллельно с лимитом `settings.concurrency.jobs`.
 CLI-флаг `--jobs` может временно переопределить это значение.
-Текущий рекомендуемый дефолт: `jobs = 4`, `timeout_seconds = 3`.
+Текущие дефолты: `jobs = 4`, `timeout_seconds = 3`.
 
 ## Инициализация окружения
 
@@ -42,10 +42,10 @@ uv sync
 ## Команды CLI
 
 ```powershell
-uv run python main.py validate <config.json>
-uv run python main.py run <config.json>
-uv run python main.py run <config.json> --dry-run
-uv run python main.py run <config.json> --jobs 5
+uv run python main.py validate <config.json|config.jsonc>
+uv run python main.py run <config.json|config.jsonc>
+uv run python main.py run <config.json|config.jsonc> --dry-run
+uv run python main.py run <config.json|config.jsonc> --jobs 5
 ```
 
 ## Структура хранения
@@ -105,6 +105,13 @@ backups/
 }
 ```
 
+## Формат конфига
+
+- поддерживаются `JSON` и `JSONC`
+- можно использовать как `config.json`, так и `config.jsonc`
+- в `config.example.jsonc` показано, какие поля обязательные, а какие опциональные
+- расширение `.json` тоже поддерживается для JSONC-содержимого, если удобнее хранить рабочий файл как `config.json`
+
 ## Дефолтные флаги wget
 
 ```text
@@ -113,16 +120,22 @@ backups/
 --page-requisites
 --adjust-extension
 --no-parent
+--local-encoding=UTF-8
+--remote-encoding=UTF-8
 --wait=1
 --timeout=<settings.network.timeout_seconds>
 --random-wait
 --execute robots=off
 --restrict-file-names=windows
+--no-verbose
 ```
 
 ## Примечания
 
 - `crawl_site` в текущем MVP использует внешний `wget.exe` как backend, а не собственный crawler.
+- Для кириллических URL/path `wget.exe` запускается с `--local-encoding=UTF-8` и `--remote-encoding=UTF-8`.
+- Код выхода `wget.exe = 8` считается нефатальным: если файлы скачаны, backup сохраняется.
+- По умолчанию в `wget.extra_args` используется `--no-verbose`. Если `extra_args` указаны в target, они полностью заменяют дефолтный список, а не дополняют его.
 - `settings.concurrency.jobs` ограничивает число одновременно выполняемых target-ов, а не количество внутренних соединений внутри одного `wget`-процесса.
 - `settings.network.timeout_seconds` сейчас используется как сетевой timeout для `wget` и GitHub HTTP-запросов.
 - Latest release скачивается через GitHub API без авторизации, поэтому возможны rate limits при очень частом запуске.
